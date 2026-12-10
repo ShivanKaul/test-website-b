@@ -1,73 +1,30 @@
 <!doctype html>
-<meta charset="utf-8">
-<title>Bounce back</title>
-<link rel="stylesheet" href="/styles.css" />
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Away from the first-party site</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <h1>Away from the first-party site</h1>
+  <p>Returning in <span id="remaining"></span> s. Keep no other tabs open to the first-party site.</p>
 
-<style>
-  body {
-    font: 16px system-ui, sans-serif;
-    max-width: 760px;
-    margin: 32px auto;
-    padding: 0 16px;
-    line-height: 1.45;
-  }
+  <script>
+    const params = new URLSearchParams(location.search);
+    const to = new URL(params.get('to'));
+    if (to.protocol !== 'https:' && to.protocol !== 'http:') throw new Error('Bad ?to=');
 
-  code {
-    background: #f4f4f4;
-    padding: 2px 4px;
-  }
-
-  .box {
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    padding: 16px;
-    background: #fafafa;
-  }
-</style>
-
-<h1>Bounced away from the first-party site</h1>
-
-<section class="box">
-  <p>
-    This page is intentionally top-level on the third-party origin.
-  </p>
-
-  <p>
-    While this page is open, there should be no top-level document for the
-    original first-party site, assuming you have no other tabs open for it.
-  </p>
-
-  <p>
-    After the delay, this page will return to the first-party controller and
-    check whether the third-party storage token survived.
-  </p>
-</section>
-
-<p>Returning in <code id="remaining"></code> ms.</p>
-<p>Return URL: <code id="to"></code></p>
-
-<script>
-const params = new URLSearchParams(location.search);
-const to = params.get("to");
-const ms = Number(params.get("ms") || "45000");
-
-if (!to) {
-  throw new Error("Missing ?to=");
-}
-
-document.getElementById("to").textContent = to;
-
-let remaining = ms;
-const remainingEl = document.getElementById("remaining");
-remainingEl.textContent = String(remaining);
-
-const interval = setInterval(() => {
-  remaining = Math.max(0, remaining - 250);
-  remainingEl.textContent = String(remaining);
-}, 250);
-
-setTimeout(() => {
-  clearInterval(interval);
-  location.replace(to);
-}, ms);
-</script>
+    let remaining = Math.round(Number(params.get('ms') || 45000) / 1000);
+    const el = document.getElementById('remaining');
+    el.textContent = remaining;
+    const timer = setInterval(() => {
+      el.textContent = --remaining;
+      if (remaining <= 0) {
+        clearInterval(timer);
+        location.replace(to.href);
+      }
+    }, 1000);
+  </script>
+</body>
+</html>

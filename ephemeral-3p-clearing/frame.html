@@ -4,8 +4,7 @@
 <link rel="stylesheet" href="/styles.css" />
 
 <body>
-  <h3>Third-party frame</h3>
-  <p id="status"></p>
+  <p>Third-party frame</p>
 
 <script>
 const params = new URLSearchParams(location.search);
@@ -16,8 +15,6 @@ const STORAGE_KEY = "brave_ephemeral_3p_probe";
 const COOKIESTORE_KEY = "brave_ephemeral_3p_probe_cookie_store";
 const DB_NAME = "brave_ephemeral_3p_probe_db";
 const STORE = "store";
-
-document.getElementById("status").textContent = `Frame origin: ${location.origin}`;
 
 async function safe(fn) {
   try {
