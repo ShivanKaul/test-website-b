@@ -152,6 +152,23 @@ async function clearIndexedDB() {
   return true;
 }
 
+async function writeCacheStorage(value) {
+  const cache = await caches.open(STORAGE_KEY);
+  await cache.put(`${TEST_PATH}${STORAGE_KEY}`, new Response(value));
+  return readCacheStorage();
+}
+
+async function readCacheStorage() {
+  const cache = await caches.open(STORAGE_KEY);
+  const response = await cache.match(`${TEST_PATH}${STORAGE_KEY}`);
+  return response ? response.text() : null;
+}
+
+async function clearCacheStorage() {
+  await caches.delete(STORAGE_KEY);
+  return true;
+}
+
 async function httpCookieRequest(mode, token = "") {
   const url = new URL(`${TEST_PATH}api/http-cookie`, location.origin);
   url.searchParams.set("mode", mode);
@@ -203,6 +220,8 @@ async function clearAll() {
     cookieStore: await safe(() => clearCookieStore()),
 
     indexedDB: await safe(() => clearIndexedDB()),
+
+    cacheStorage: await safe(() => clearCacheStorage()),
   };
 }
 
@@ -211,6 +230,8 @@ async function writeAll(token) {
 
   return {
     cleanup,
+
+    cacheStorage: await safe(() => writeCacheStorage(token)),
 
     cookieHTTP: await safe(() => writeHttpCookie(token)),
 
@@ -229,6 +250,8 @@ async function writeAll(token) {
 
 async function readAll(token) {
   return {
+    cacheStorage: await safe(() => readCacheStorage()),
+
     cookieHTTP: await safe(() => readHttpCookie()),
 
     cookieJS: await safe(() => readCookieValue()),
