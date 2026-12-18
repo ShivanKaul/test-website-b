@@ -1,2 +1,3 @@
 /server-redirect/go  https://test-website-a.pages.dev/server-redirect/headers  302
 /server-redirect/lobsters  https://lobste.rs  302
+/cross-origin/callback /cross-origin/callback.js 200
