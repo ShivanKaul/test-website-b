@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>Prefetch Cookies: Site B</title>
+  <style>
+    .verdict { margin-top: 18px; }
+    button { margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Site B is the tracker for the prefetch cookie test</h1>
+
+    <p class="small muted">
+      Flow: open <a href="https://test-website-a.pages.dev/prefetch-cookies/" target="_blank" rel="noopener">site A</a>,
+      which prefetches a document on this site. Wait a few seconds, then open or reload this page.
+      Site A is another site, so with third-party cookies blocked no cookie should be stored here.
+    </p>
+
+    <h2>What this page sees</h2>
+    <p><span class="small">Tracker cookie:</span> <code id="pct">reading&hellip;</code></p>
+    <p><span class="small">Created by a prefetch from:</span> <code id="created"></code></p>
+    <p><span class="small">Sent back by prefetches from:</span> <code id="sent"></code></p>
+    <p><span class="small">Sent on a normal image request:</span> <code id="img"></code></p>
+
+    <p class="verdict" id="verdict"></p>
+
+    <button id="clear">Clear the tracker cookies</button>
+    <span class="status" id="status"></span>
+  </div>
+
+  <script>
+    const ATTRS = '; Path=/; Max-Age=3600; Secure; SameSite=None';
+
+    function cookieValue(name) {
+      const match = new RegExp('(?:^|;\\s*)' + name + '=([A-Za-z0-9_.-]*)').exec(document.cookie);
+      return match ? decodeURIComponent(match[1]) : null;
+    }
+
+    function show() {
+      const pct = cookieValue('pct');
+      const parts = pct && /^[a-f0-9]{8}\.[A-Za-z0-9_-]+$/.test(pct) ? pct.split('.') : null;
+      const trail = parts ? parts[1].split('-') : [];
+      const sent = trail.slice(1);
+
+      document.getElementById('pct').textContent = parts ? pct : '(none)';
+      document.getElementById('created').textContent = trail[0] || '-';
+      document.getElementById('sent').textContent = sent.length ? sent.join(', ') : '-';
+      document.getElementById('img').textContent = cookieValue('pct_img') ? 'yes' : 'no';
+
+      const verdict = document.getElementById('verdict');
+      verdict.className = 'verdict';
+      if (!parts) {
+        verdict.classList.add('ok');
+        verdict.textContent = 'No tracker cookie is stored. Third-party cookie blocking is working.';
+      } else {
+        verdict.classList.add('leak');
+        verdict.textContent = sent.length
+          ? `Leak: the cookie set by a prefetch from ${trail[0]} was sent back by prefetches from ${sent.join(', ')}. Visits to those sites are linked.`
+          : `Leak: a cross-site prefetch from ${trail[0]} stored a cookie here. Reload that site's page and the prefetch sends it back.`;
+      }
+    }
+
+    document.getElementById('clear').addEventListener('click', () => {
+      for (const name of ['pct', 'pct_img']) {
+        document.cookie = `${name}=; Max-Age=0${ATTRS}`;
+      }
+      document.getElementById('status').textContent = 'Cleared.';
+      show();
+    });
+
+    show();
+  </script>
+</body>
+</html>

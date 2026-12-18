@@ -1,0 +1,5 @@
+{
+  "title": "Prefetch Cookies",
+  "description": "Site B is the tracker: shows the cookie that a cross-site document prefetch from site A stored or sent back.",
+  "added": "2026-12-18"
+}
